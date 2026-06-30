@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biblioteca Virtual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<span class="site-brand">biblioteca virtual</span>
+
+<!-- ===================== LOGIN ===================== -->
+<section id="login-screen" class="screen active">
+  <div class="login-card">
+    <div class="login-icon"><img src="assets/logo.png" alt="Logótipo"></div>
+    <form id="login-form">
+      <label for="username">UTILIZADOR</label>
+      <input type="text" id="username" placeholder="Nome de utilizador" autocomplete="username" required>
+      <label for="password">SENHA</label>
+      <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" required>
+      <p id="login-error" class="login-error"></p>
+      <button type="submit" class="btn-primary">Entrar</button>
+    </form>
+  </div>
+</section>
+
+<!-- ===================== ADMIN ===================== -->
+<section id="admin-screen" class="screen">
+  <aside class="sidebar">
+    <div class="sidebar-header"><span class="sidebar-logo"><img src="assets/logo.png" alt="Logótipo"> biblioteca virtual</span></div>
+    <div class="user-badge">
+      <span class="user-badge-icon">👤</span>
+      <div><span class="user-badge-name" id="admin-name-label">admin</span><span class="user-badge-role">Administrador</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-target="admin-overview">Painel Principal</button>
+      <button class="nav-item" data-target="admin-books">Livros</button>
+      <button class="nav-item" data-target="admin-categories">Categorias</button>
+      <button class="nav-item" data-target="admin-authors">Autores</button>
+      <button class="nav-item" data-target="admin-users">Utilizadores</button>
+      <button class="nav-item" data-target="admin-ratings">Avaliações</button>
+      <button class="nav-item" data-target="admin-reports">Relatórios</button>
+      <button class="nav-item" data-target="admin-settings">Configurações</button>
+    </nav>
+    <button id="admin-logout" class="btn-logout">Sair</button>
+  </aside>
+
+  <main class="content">
+
+    <!-- Painel Principal -->
+    <div id="admin-overview" class="panel active">
+      <h2>Painel Principal</h2>
+      <div class="stat-grid">
+        <div class="stat-card"><span class="stat-number" id="stat-users">0</span><span class="stat-label">Total de utilizadores</span></div>
+        <div class="stat-card"><span class="stat-number" id="stat-books">0</span><span class="stat-label">Total de livros</span></div>
+        <div class="stat-card"><span class="stat-number" id="stat-categories">0</span><span class="stat-label">Total de categorias</span></div>
+        <div class="stat-card"><span class="stat-number" id="stat-authors">0</span><span class="stat-label">Total de autores</span></div>
+        <div class="stat-card"><span class="stat-number" id="stat-ratings">0</span><span class="stat-label">Total de avaliações</span></div>
+      </div>
+      <div class="split-grid">
+        <div class="info-block">
+          <h3>Livros mais visualizados</h3>
+          <ul class="simple-list" id="top-viewed-list"></ul>
+        </div>
+        <div class="info-block">
+          <h3>Livros mais favoritados</h3>
+          <ul class="simple-list" id="top-favorited-list"></ul>
+        </div>
+        <div class="info-block">
+          <h3>Últimos utilizadores registados</h3>
+          <ul class="simple-list" id="latest-users-list"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Livros -->
+    <div id="admin-books" class="panel">
+      <div class="panel-header">
+        <h2>Gestão de Livros</h2>
+        <button class="btn-primary btn-small" id="add-book-btn">+ Adicionar livro</button>
+      </div>
+      <input type="text" id="book-search" class="search-input" placeholder="Pesquisar por título, autor ou ISBN...">
+
+      <div id="add-book-form" class="inline-form hidden">
+        <input type="text" id="book-title-input" placeholder="Título">
+        <input type="text" id="book-author-input" placeholder="Autor">
+        <input type="text" id="book-publisher-input" placeholder="Editora">
+        <input type="text" id="book-isbn-input" placeholder="ISBN">
+        <input type="text" id="book-year-input" placeholder="Ano">
+        <input type="text" id="book-language-input" placeholder="Idioma">
+        <input type="text" id="book-pages-input" placeholder="Nº de páginas">
+        <select id="book-category-input"></select>
+        <select id="book-status-input">
+          <option value="Disponível">Disponível</option>
+          <option value="Indisponível">Indisponível</option>
+        </select>
+        <input type="text" id="book-buylink-input" placeholder="Link de compra (Amazon)">
+        <textarea id="book-synopsis-input" placeholder="Sinopse" rows="2"></textarea>
+        <div class="inline-form-actions">
+          <button class="btn-primary btn-small" id="save-book-btn">Guardar</button>
+          <button class="btn-secondary btn-small" id="cancel-book-btn">Cancelar</button>
+        </div>
+      </div>
+
+      <table class="data-table">
+        <thead><tr><th>Título</th><th>Autor</th><th>Categoria</th><th>Estado</th><th>Ações</th></tr></thead>
+        <tbody id="books-table-body"></tbody>
+      </table>
+    </div>
+
+    <!-- Categorias -->
+    <div id="admin-categories" class="panel">
+      <div class="panel-header">
+        <h2>Gestão de Categorias</h2>
+        <button class="btn-primary btn-small" id="add-category-btn">+ Adicionar categoria</button>
+      </div>
+      <div id="add-category-form" class="inline-form hidden">
+        <input type="text" id="category-name-input" placeholder="Nome">
+        <input type="text" id="category-description-input" placeholder="Descrição">
+        <div class="inline-form-actions">
+          <button class="btn-primary btn-small" id="save-category-btn">Guardar</button>
+          <button class="btn-secondary btn-small" id="cancel-category-btn">Cancelar</button>
+        </div>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>Nome</th><th>Descrição</th><th>Ações</th></tr></thead>
+        <tbody id="categories-table-body"></tbody>
+      </table>
+    </div>
+
+    <!-- Autores -->
+    <div id="admin-authors" class="panel">
+      <div class="panel-header">
+        <h2>Gestão de Autores</h2>
+        <button class="btn-primary btn-small" id="add-author-btn">+ Adicionar autor</button>
+      </div>
+      <div id="add-author-form" class="inline-form hidden">
+        <input type="text" id="author-name-input" placeholder="Nome">
+        <input type="text" id="author-nationality-input" placeholder="Nacionalidade">
+        <textarea id="author-bio-input" placeholder="Biografia" rows="2"></textarea>
+        <div class="inline-form-actions">
+          <button class="btn-primary btn-small" id="save-author-btn">Guardar</button>
+          <button class="btn-secondary btn-small" id="cancel-author-btn">Cancelar</button>
+        </div>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>Nome</th><th>Nacionalidade</th><th>Ações</th></tr></thead>
+        <tbody id="authors-table-body"></tbody>
+      </table>
+    </div>
+
+    <!-- Utilizadores -->
+    <div id="admin-users" class="panel">
+      <div class="panel-header">
+        <h2>Gestão de Utilizadores</h2>
+        <button class="btn-primary btn-small" id="add-user-btn">+ Criar utilizador</button>
+      </div>
+      <input type="text" id="user-search" class="search-input" placeholder="Pesquisar utilizador...">
+
+      <div id="add-user-form" class="inline-form hidden">
+        <input type="text" id="user-name-input" placeholder="Nome completo">
+        <input type="text" id="user-username-input" placeholder="Nome de utilizador">
+        <input type="email" id="user-email-input" placeholder="Email">
+        <input type="password" id="user-password-input" placeholder="Senha">
+        <select id="user-role-input">
+          <option value="user">Utilizador</option>
+          <option value="admin">Administrador</option>
+        </select>
+        <div class="inline-form-actions">
+          <button class="btn-primary btn-small" id="save-user-btn">Guardar</button>
+          <button class="btn-secondary btn-small" id="cancel-user-btn">Cancelar</button>
+        </div>
+      </div>
+
+      <table class="data-table">
+        <thead><tr><th>Nome</th><th>Email</th><th>Estado</th><th>Registo</th><th>Ações</th></tr></thead>
+        <tbody id="users-table-body"></tbody>
+      </table>
+    </div>
+
+    <!-- Avaliações -->
+    <div id="admin-ratings" class="panel">
+      <h2>Gestão de Avaliações</h2>
+      <table class="data-table">
+        <thead><tr><th>Livro</th><th>Utilizador</th><th>Nota</th><th>Comentário</th><th>Data</th><th>Estado</th><th>Ações</th></tr></thead>
+        <tbody id="ratings-table-body"></tbody>
+      </table>
+    </div>
+
+    <!-- Relatórios -->
+    <div id="admin-reports" class="panel">
+      <h2>Relatórios</h2>
+      <div class="split-grid">
+        <div class="info-block"><h3>Livros mais visualizados</h3><ul class="simple-list" id="report-top-viewed"></ul></div>
+        <div class="info-block"><h3>Livros mais favoritados</h3><ul class="simple-list" id="report-top-favorited"></ul></div>
+        <div class="info-block"><h3>Livros mais avaliados</h3><ul class="simple-list" id="report-top-rated"></ul></div>
+        <div class="info-block"><h3>Categorias mais populares</h3><ul class="simple-list" id="report-top-categories"></ul></div>
+      </div>
+      <div class="stat-grid" style="margin-top:18px;">
+        <div class="stat-card"><span class="stat-number" id="report-total-users">0</span><span class="stat-label">Número de utilizadores</span></div>
+      </div>
+    </div>
+
+    <!-- Configurações -->
+    <div id="admin-settings" class="panel">
+      <h2>Configurações da Biblioteca</h2>
+      <div class="settings-form">
+        <label>Logótipo</label>
+        <div class="profile-photo"><img src="assets/logo.png" alt="Logótipo" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"></div>
+        <label>Nome da biblioteca</label>
+        <input type="text" id="setting-name-input">
+        <label>Contacto</label>
+        <input type="text" id="setting-contact-input">
+        <label>Redes sociais</label>
+        <input type="text" id="setting-social-input">
+        <button class="btn-primary btn-small" id="save-settings-btn">Guardar alterações</button>
+        <p id="settings-saved-msg" class="saved-msg"></p>
+      </div>
+    </div>
+
+  </main>
+</section>
+
+<!-- ===================== UTILIZADOR ===================== -->
+<section id="user-screen" class="screen">
+  <aside class="sidebar">
+    <div class="sidebar-header"><span class="sidebar-logo"><img src="assets/logo.png" alt="Logótipo"> biblioteca virtual</span></div>
+    <div class="user-badge">
+      <span class="user-badge-icon">👤</span>
+      <div><span class="user-badge-name" id="user-name-label">Utilizador</span><span class="user-badge-role">Utilizador</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-target="user-overview">Painel Principal</button>
+      <button class="nav-item" data-target="user-catalog">Catálogo de Livros</button>
+      <button class="nav-item" data-target="user-favorites">Favoritos</button>
+      <button class="nav-item" data-target="user-history">Histórico</button>
+      <button class="nav-item" data-target="user-readbooks">Livros Lidos</button>
+      <button class="nav-item" data-target="user-profile">Perfil</button>
+    </nav>
+    <button id="user-logout" class="btn-logout">Sair</button>
+  </aside>
+
+  <main class="content">
+
+    <!-- Painel Principal -->
+    <div id="user-overview" class="panel active">
+      <h2 id="welcome-message">Bem-vindo(a)</h2>
+      <div class="stat-grid">
+        <div class="stat-card"><span class="stat-number" id="stat-viewed">0</span><span class="stat-label">Livros visualizados</span></div>
+        <div class="stat-card"><span class="stat-number" id="stat-favorites">0</span><span class="stat-label">Livros favoritos</span></div>
+      </div>
+      <div class="split-grid">
+        <div class="info-block">
+          <h3>Vistos recentemente</h3>
+          <div class="book-grid" id="recent-viewed-grid"></div>
+        </div>
+        <div class="info-block">
+          <h3>Recomendações para si</h3>
+          <div class="book-grid" id="recommendations-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Catálogo -->
+    <div id="user-catalog" class="panel">
+      <h2>Catálogo de Livros</h2>
+      <div class="catalog-controls">
+        <input type="text" id="catalog-search" class="search-input" placeholder="Pesquisar por título, autor ou ISBN...">
+        <select id="catalog-filter-category"><option value="">Todas as categorias</option></select>
+        <select id="catalog-filter-language"><option value="">Todos os idiomas</option></select>
+        <select id="catalog-sort">
+          <option value="recent">Mais recentes</option>
+          <option value="popular">Mais populares</option>
+          <option value="az">A-Z</option>
+        </select>
+      </div>
+      <div class="book-grid" id="user-catalog-grid"></div>
+    </div>
+
+    <!-- Detalhes do Livro -->
+    <div id="user-book-details" class="panel">
+      <button class="back-link" id="back-to-catalog">← Voltar ao catálogo</button>
+      <div id="book-details-content"></div>
+    </div>
+
+    <!-- Favoritos -->
+    <div id="user-favorites" class="panel">
+      <h2>Favoritos</h2>
+      <div class="book-grid" id="user-favorites-grid"></div>
+    </div>
+
+    <!-- Histórico -->
+    <div id="user-history" class="panel">
+      <h2>Histórico</h2>
+      <table class="data-table">
+        <thead><tr><th>Livro</th><th>Data da visualização</th></tr></thead>
+        <tbody id="history-table-body"></tbody>
+      </table>
+    </div>
+
+    <!-- Livros Lidos -->
+    <div id="user-readbooks" class="panel">
+      <h2>Livros Lidos</h2>
+      <table class="data-table">
+        <thead><tr><th>Livro</th><th>Data em que foi marcado como lido</th></tr></thead>
+        <tbody id="readbooks-table-body"></tbody>
+      </table>
+    </div>
+
+    <!-- Perfil -->
+    <div id="user-profile" class="panel">
+      <h2>Perfil</h2>
+      <div class="settings-form">
+        <label>Foto de perfil</label>
+        <div class="profile-photo" id="profile-photo-display">👤</div>
+        <label>Nome</label>
+        <input type="text" id="profile-name-input">
+        <label>Email</label>
+        <input type="email" id="profile-email-input">
+        <label>Alterar senha</label>
+        <input type="password" id="profile-password-input" placeholder="Nova senha">
+        <label>Data de criação da conta</label>
+        <input type="text" id="profile-created-input" disabled>
+        <button class="btn-primary btn-small" id="save-profile-btn">Guardar perfil</button>
+        <p id="profile-saved-msg" class="saved-msg"></p>
+      </div>
+    </div>
+
+  </main>
+</section>
+
+<script src="script.js"></script>
+</body>
+</html>
